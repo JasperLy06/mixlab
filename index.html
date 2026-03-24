@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MIXLAB — 城市调酒探索</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .nav-gacha{background:linear-gradient(135deg,#b85c1a,#9b59b6)!important;color:#fff!important;border-radius:20px!important;padding:6px 16px!important;font-weight:600!important}
+    .nav-gacha:hover{opacity:.9!important;background:linear-gradient(135deg,#9b59b6,#b85c1a)!important}
+  </style>
+  <style>
+    .g-card{width:110px;padding:10px;border-radius:8px;text-align:center;font-weight:bold;animation:cardPop 0.6s forwards;opacity:0;transform:translateY(20px)}
+    @keyframes cardPop{to{opacity:1;transform:translateY(0)}}
+    .g-modal-hidden{display:none!important}
+    .g-modal-show{display:flex!important}
+    .g-flash{position:fixed;top:0;left:0;width:100%;height:100%;z-index:9999;pointer-events:none;animation:flashAnim .5s forwards}
+    @keyframes flashAnim{0%{opacity:0}50%{opacity:1}100%{opacity:0}}
+  </style>
+</head>
+<body>
+
+<!-- ===== 导航 ===== -->
+<nav class="navbar">
+  <div class="nav-brand">MIX<em>LAB</em></div>
+  <div class="nav-links">
+    <button class="nav-link active" onclick="switchTab('all')">探索</button>
+    <button class="nav-link" onclick="gotoGuide()">调酒指南</button>
+    <button class="nav-link" onclick="gotoTools()">吧台装备</button>
+    <button class="nav-link nav-gacha" onclick="gotoGacha()">✨ 抽基酒</button>
+  </div>
+  <div class="nav-right">
+    <a href="/admin" target="_blank" class="btn">后台管理</a>
+  </div>
+</nav>
+
+<!-- ===== 首页 ===== -->
+<div id="pg-home" class="page active">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-tag">调酒艺术</div>
+    <h1>探索每一杯<em>精心调制</em>的味道</h1>
+    <p>从经典配方到创意混搭，点赞收藏你喜欢的鸡尾酒，留下你的品鉴感受</p>
+    <div class="hero-btns">
+      <button class="btn btn-primary" onclick="document.getElementById('search-inp').focus()">搜索配方</button>
+      <button class="btn" onclick="scrollToGrid()">浏览全部</button>
+    </div>
+    <canvas id="bt-canvas" class="hero-bartender" width="90" height="110"></canvas>
+  </div>
+
+  <!-- 统计条 -->
+  <div class="stats-bar">
+    <div class="stat-cell"><div class="stat-n" id="stat-cocktails">—</div><div class="stat-l">精选配方</div></div>
+    <div class="stat-cell"><div class="stat-n" id="stat-likes">—</div><div class="stat-l">总点赞数</div></div>
+    <div class="stat-cell"><div class="stat-n" id="stat-comments">—</div><div class="stat-l">条评论</div></div>
+  </div>
+
+  <!-- 主内容 -->
+  <div class="main-content" id="grid-section">
+    <!-- 筛选 Tab -->
+    <div class="tab-bar" id="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('all')">全部</button>
+      <button class="tab-btn" onclick="switchTab('威士忌')">威士忌</button>
+      <button class="tab-btn" onclick="switchTab('伏特加')">伏特加</button>
+      <button class="tab-btn" onclick="switchTab('朗姆酒')">朗姆酒</button>
+      <button class="tab-btn" onclick="switchTab('金酒')">金酒</button>
+      <button class="tab-btn" onclick="switchTab('龙舌兰')">龙舌兰</button>
+    </div>
+
+    <!-- 搜索 -->
+    <div class="search-row">
+      <input id="search-inp" class="search-input" placeholder="搜索鸡尾酒名称、基酒或风味标签…" oninput="onSearch(this.value)">
+    </div>
+
+    <!-- 卡片网格 -->
+    <div class="card-grid" id="card-grid">
+      <div class="loading"><span class="spinner"></span>加载中…</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 详情页 ===== -->
+<div id="pg-detail" class="page">
+  <button class="detail-back" onclick="gotoHome()">← 返回列表</button>
+  <div class="detail-body" id="detail-body"></div>
+</div>
+
+<!-- ===== 指南页 ===== -->
+<div id="pg-guide" class="page">
+  <div class="main-content">
+    <h2 style="font-size:20px;font-weight:700;margin-bottom:22px">调酒基础指南</h2>
+    <div class="card-grid" style="margin-bottom:32px">
+      <div class="cocktail-card" style="cursor:default">
+        <div class="card-vis" style="background:#e8f5e9;font-size:40px">🍸</div>
+        <div class="card-body"><div class="card-name">摇和法 Shake</div>
+          <p style="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6">适用于含糖浆、果汁的配方，充分混合并快速降温，摇壶握紧大力摇晃 12-15 秒。</p></div>
+      </div>
+      <div class="cocktail-card" style="cursor:default">
+        <div class="card-vis" style="background:#fff3e0;font-size:40px">🥄</div>
+        <div class="card-body"><div class="card-name">调和法 Stir</div>
+          <p style="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6">用于烈酒为主的配方，保持清澈透明，搅拌杯加冰用吧勺轻柔搅拌 30 秒。</p></div>
+      </div>
+      <div class="cocktail-card" style="cursor:default">
+        <div class="card-vis" style="background:#fbe9e7;font-size:40px">🥃</div>
+        <div class="card-body"><div class="card-name">直调法 Build</div>
+          <p style="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6">直接在杯中依次加入材料，无需摇壶，简单高效，适合 Highball 类饮品。</p></div>
+      </div>
+      <div class="cocktail-card" style="cursor:default">
+        <div class="card-vis" style="background:#fce4ec;font-size:40px">🌿</div>
+        <div class="card-body"><div class="card-name">捣碎法 Muddle</div>
+          <p style="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6">捣碎薄荷、柑橘等新鲜食材，释放天然香气，轻拍即可勿过度研磨。</p></div>
+      </div>
+    </div>
+    <h2 style="font-size:18px;font-weight:700;margin-bottom:16px">六大基酒</h2>
+    <div class="card-grid">
+      <div class="cocktail-card" onclick="switchTab('威士忌');gotoHome()" style="text-align:center">
+        <div class="card-vis" style="background:#fbe9e7">🥃</div>
+        <div class="card-body"><div class="card-name">威士忌 Whisky</div><p style="font-size:12px;color:var(--muted);margin-top:4px">大麦、谷物蒸馏陈年，产区风格各异</p></div>
+      </div>
+      <div class="cocktail-card" onclick="switchTab('伏特加');gotoHome()" style="text-align:center">
+        <div class="card-vis" style="background:#e8f5e9">🍶</div>
+        <div class="card-body"><div class="card-name">伏特加 Vodka</div><p style="font-size:12px;color:var(--muted);margin-top:4px">中性纯净，百搭基酒，来自东欧寒地</p></div>
+      </div>
+      <div class="cocktail-card" onclick="switchTab('朗姆酒');gotoHome()" style="text-align:center">
+        <div class="card-vis" style="background:#fff3e0">🍺</div>
+        <div class="card-body"><div class="card-name">朗姆酒 Rum</div><p style="font-size:12px;color:var(--muted);margin-top:4px">甘蔗发酵蒸馏，热带风情，白金黑分级</p></div>
+      </div>
+      <div class="cocktail-card" onclick="switchTab('金酒');gotoHome()" style="text-align:center">
+        <div class="card-vis" style="background:#f3e5f5">🌿</div>
+        <div class="card-body"><div class="card-name">金酒 Gin</div><p style="font-size:12px;color:var(--muted);margin-top:4px">杜松子主导，草本香气层次丰富</p></div>
+      </div>
+      <div class="cocktail-card" onclick="switchTab('龙舌兰');gotoHome()" style="text-align:center">
+        <div class="card-vis" style="background:#e8f5e9">🌵</div>
+        <div class="card-body"><div class="card-name">龙舌兰 Tequila</div><p style="font-size:12px;color:var(--muted);margin-top:4px">墨西哥蓝龙舌兰，银金陈年三分级</p></div>
+      </div>
+      <div class="cocktail-card" style="text-align:center;cursor:default">
+        <div class="card-vis" style="background:#fce4ec">🍇</div>
+        <div class="card-body"><div class="card-name">白兰地 Brandy</div><p style="font-size:12px;color:var(--muted);margin-top:4px">葡萄蒸馏陈年，干邑雅文邑为翘楚</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 装备页 ===== -->
+<div id="pg-tools" class="page">
+  <div class="main-content">
+    <h2 style="font-size:20px;font-weight:700;margin-bottom:20px">吧台必备装备</h2>
+    <div class="card-grid">
+      <div class="cocktail-card" style="cursor:default"><div class="card-vis" style="background:#fbe9e7">🍸</div><div class="card-body"><div class="card-name">波士顿摇壶</div><p style="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6">最常用的摇壶，由金属杯和玻璃杯组成，容量大，适合大多数配方。</p></div></div>
+      <div class="cocktail-card" style="cursor:default"><div class="card-vis" style="background:#e8f5e9">🥄</div><div class="card-body"><div class="card-name">吧勺 Bar Spoon</div><p style="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6">长柄搅拌用，也可用于液体分层和量取少量原料。</p></div></div>
+      <div class="cocktail-card" style="cursor:default"><div class="card-vis" style="background:#fff3e0">📏</div><div class="card-body"><div class="card-name">量酒器 Jigger</div><p style="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6">精准计量必备，30ml/45ml 双头设计最为实用。</p></div></div>
+      <div class="cocktail-card" style="cursor:default"><div class="card-vis" style="background:#e3f2fd">🧊</div><div class="card-body"><div class="card-name">冰铲与冰夹</div><p style="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6">卫生取冰必备，冰铲用于快速取碎冰，冰夹适合精细摆盘用冰块。</p></div></div>
+      <div class="cocktail-card" style="cursor:default"><div class="card-vis" style="background:#fce4ec">🔘</div><div class="card-body"><div class="card-name">滤冰器 Strainer</div><p style="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6">过滤碎冰确保口感纯净，鹰爪形（Hawthorne）最为实用。</p></div></div>
+      <div class="cocktail-card" style="cursor:default"><div class="card-vis" style="background:#f3e5f5">🌱</div><div class="card-body"><div class="card-name">研磨棒 Muddler</div><p style="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6">捣碎薄荷、柠檬等新鲜食材提取风味，木质或不锈钢材质均可。</p></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+
+<!-- ===== 抽基酒页面（完全参照原版祈愿系统） ===== -->
+<div id="pg-gacha" class="page">
+  <div style="background:#1a1a2e url('/images/bg/cloud-bg.jpg') center/cover no-repeat fixed;color:#fff;padding:28px 20px;text-align:center;min-height:100vh;transition:background .6s ease">
+
+    <h1 style="color:#ffd700;margin:16px 0 10px;font-size:clamp(22px,4vw,32px);text-shadow:0 0 10px rgba(0,0,0,.5)">基酒祈愿</h1>
+
+    <div style="font-size:16px;margin-bottom:6px;text-shadow:0 0 5px #000">5星保底：<span id="g-pity5">0</span>/90</div>
+    <div style="font-size:16px;margin-bottom:14px;text-shadow:0 0 5px #000">4星保底：<span id="g-pity4">0</span>/10</div>
+
+    <div style="margin:14px 0">
+      <button id="g-btnOne" onclick="gGacha(1)" style="padding:9px 18px;margin:0 5px;background:#ffd700;color:#000;border:none;border-radius:6px;font-weight:bold;cursor:pointer;font-size:14px">祈愿1次</button>
+      <button id="g-btnTen" onclick="gGacha(10)" style="padding:9px 18px;margin:0 5px;background:#ffd700;color:#000;border:none;border-radius:6px;font-weight:bold;cursor:pointer;font-size:14px">十连祈愿</button>
+      <button id="g-btnReset" onclick="gReset()" style="padding:9px 18px;margin:0 5px;background:#888;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;font-size:14px">重置</button>
+      <button id="g-btnGold" onclick="gShowGold()" style="padding:9px 18px;margin:0 5px;background:#ff8c00;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;font-size:14px">查询出金结果</button>
+    </div>
+
+    <div id="g-result" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:20px 0;min-height:140px"></div>
+
+    <div style="display:flex;gap:24px;max-width:700px;margin:24px auto;flex-wrap:wrap">
+      <div style="flex:1;background:rgba(0,0,0,.6);padding:18px;border-radius:10px;text-align:left;min-width:200px">
+        <h3 style="color:#ffd700;margin-bottom:10px">本次抽取</h3>
+        <div id="g-currentStat">数量：0<br>5星：0<br>4星：0<br>3星：0</div>
+      </div>
+      <div style="flex:1;background:rgba(0,0,0,.6);padding:18px;border-radius:10px;text-align:left;min-width:200px">
+        <h3 style="color:#ffd700;margin-bottom:10px">历史统计</h3>
+        <div id="g-historyStat">总抽数：0<br>5星：0<br>4星：0<br>3星：0</div>
+      </div>
+    </div>
+
+    <!-- 概率说明 -->
+    <div style="font-size:12px;color:rgba(255,255,255,.55);margin-top:8px;line-height:1.8">
+      传说5星 0.6%（90连硬保底，74连软保底，50/50大小保底）&nbsp;|&nbsp; 稀有4星 5.1%（10连保底）
+    </div>
+  </div>
+
+  <!-- 祈愿结果弹窗（完全参照原版 .popup） -->
+  <div id="g-popup" onclick="gClosePopup()" class="g-modal-hidden" style="position:fixed;top:0;left:0;width:100vw;height:100vh;background-size:cover;background-position:center;background-repeat:no-repeat;justify-content:center;align-items:center;z-index:99999;cursor:pointer">
+    <div style="width:100%;height:100%;background:rgba(0,0,0,0.3);display:flex;justify-content:center;align-items:center">
+      <div style="background:rgba(10,10,10,0.7);padding:28px;border-radius:12px;border:2px solid rgba(255,215,0,0.7);max-width:850px;width:90%;text-align:center">
+        <h2 style="text-shadow:0 0 10px #000;margin-bottom:14px;color:#fff;font-size:20px">祈愿结果</h2>
+        <div id="g-popupCards" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0"></div>
+        <p style="color:rgba(255,255,255,0.6);font-size:13px;margin-top:10px">点击任意位置关闭</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 出金记录弹窗（对应原版 goldWindow） -->
+  <div id="g-goldWindow" class="g-modal-hidden" style="position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.9);justify-content:center;align-items:center;z-index:99999">
+    <div style="background:rgba(17,17,17,.9);padding:28px;border-radius:12px;border:2px solid #ffd700;max-width:520px;width:90%;max-height:70vh;overflow-y:auto;text-align:center">
+      <h2 style="color:#ffd700;margin-bottom:16px">出金记录</h2>
+      <div id="g-goldList"></div>
+      <button onclick="gCloseGold()" style="margin-top:20px;padding:8px 24px;background:#555;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:14px">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script src="/js/app.js"></script>
+<script src="/js/gacha.js"></script>
+<script>gLoad();</script>
+</body>
+</html>
